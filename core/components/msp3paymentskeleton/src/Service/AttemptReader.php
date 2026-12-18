@@ -60,7 +60,7 @@ class AttemptReader
         return $rows[0] ?? null;
     }
 
-    public function storedLink(int $orderId): ?string
+    public function storedLink(int $orderId, ?int $methodId = null): ?string
     {
         if (!$this->modx->services->has('ms3_payment_lifecycle')) {
             return null;
@@ -70,7 +70,7 @@ class AttemptReader
             return null;
         }
 
-        return $lifecycle->storedPaymentLink($orderId);
+        return $lifecycle->storedPaymentLink($orderId, $methodId);
     }
 
     /**

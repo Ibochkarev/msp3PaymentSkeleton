@@ -34,7 +34,8 @@ class SyncProcessor extends BaseProcessor
                 'note' => $this->modx->lexicon('msp3paymentskeleton.err_not_configured'),
             ]);
         }
-        $paymentId = AttemptReader::providerId($this->latestAttempt($orderId, $methodId) ?? []);
+        $attempt = $this->latestAttempt($orderId, $methodId) ?? [];
+        $paymentId = AttemptReader::providerId($attempt);
         if ($paymentId === '') {
             return $this->success('', [
                 'attempts' => $attempts,
@@ -47,7 +48,7 @@ class SyncProcessor extends BaseProcessor
             $this->logger()->error('Sync failed', ['error' => $e->getMessage()]);
             return $this->failure($e->getMessage());
         }
-        $note = $this->applyProviderResponse($order, $response, $paymentId);
+        $note = $this->applyProviderResponse($order, $response, $attempt);
         if ($note !== '') {
             return $this->failure($note, $response);
         }
@@ -60,8 +61,9 @@ class SyncProcessor extends BaseProcessor
      * events and idempotency stay in MiniShop3.
      *
      * @param array<string, mixed> $response
+     * @param array<string, mixed> $attempt
      */
-    private function applyProviderResponse(msOrder $order, array $response, string $paymentId): string
+    private function applyProviderResponse(msOrder $order, array $response, array $attempt): string
     {
         $method = $this->modx->getObject(msPayment::class, (int) $order->get('payment_id'));
         $lifecycle = $this->lifecycle();
@@ -72,13 +74,14 @@ class SyncProcessor extends BaseProcessor
         if ($eventType === null) {
             return '';
         }
+        $externalId = (string) ($attempt['external_id'] ?? '');
         $event = new PaymentWebhookEvent(
             eventType: $eventType,
-            externalId: $paymentId,
+            externalId: $externalId !== '' ? $externalId : null,
             orderId: (int) $order->get('id'),
             amount: $eventType === PaymentAttemptStatus::PAID ? WebhookParser::amountRubles($response) : null,
             currency: WebhookParser::currency($response) ?: null,
-            providerEventId: 'sync:' . $eventType . ':' . substr(sha1($paymentId), 0, 12),
+            providerEventId: 'sync:' . $eventType . ':' . substr(sha1($externalId . '|' . $eventType), 0, 12),
             payload: WebhookParser::safePayload($response),
         );
         try {

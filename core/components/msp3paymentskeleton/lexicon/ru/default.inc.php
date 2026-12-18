@@ -21,6 +21,7 @@ $_lang['msp3paymentskeleton.err_refund_done'] = 'Попытка уже возв�
 $_lang['msp3paymentskeleton.err_refund_status'] = 'Возврат недоступен в текущем статусе попытки.';
 $_lang['msp3paymentskeleton.err_refund_amount'] = 'Сумма возврата больше остатка по попытке.';
 $_lang['msp3paymentskeleton.err_refund_id'] = 'Провайдер выполнил возврат, но не вернул id возврата. Проверьте кабинет провайдера.';
+$_lang['msp3paymentskeleton.err_cancel_status'] = 'Отмена доступна только для попыток в статусе pending или authorized.';
 $_lang['msp3paymentskeleton.err_not_configured'] = 'Платёжный пакет не настроен: укажите login и secret_key в properties способа или в системных настройках.';
 $_lang['msp3paymentskeleton.tab_loading'] = 'Загрузка…';
 $_lang['msp3paymentskeleton.err_connector'] = 'Не удалось загрузить настройки вкладки. Обновите страницу.';

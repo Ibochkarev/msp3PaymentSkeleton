@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Msp3PaymentSkeleton\Processors\Mgr;
 
 use MiniShop3\Model\msOrder;
+use MiniShop3\Services\Payment\PaymentAttemptStatus;
 use MiniShop3\Services\Payment\PaymentLifecycleException;
 use Msp3PaymentSkeleton\Exception\ProviderException;
 
@@ -27,6 +28,9 @@ class CancelProcessor extends BaseProcessor
         $lifecycle = $this->lifecycle();
         if ($lifecycle === null) {
             return $this->failure($this->modx->lexicon('msp3paymentskeleton.err_lifecycle'));
+        }
+        if (!in_array((string) ($attempt['status'] ?? ''), [PaymentAttemptStatus::PENDING, PaymentAttemptStatus::AUTHORIZED], true)) {
+            return $this->failure($this->modx->lexicon('msp3paymentskeleton.err_cancel_status'));
         }
         try {
             $response = $this->settings($order)->client()->cancelPayment($paymentId);

@@ -145,10 +145,22 @@ final class WebhookParser
      */
     public static function safePayload(array $payload): array
     {
-        $blocked = array_flip(self::BLOCKED_PAYLOAD_KEYS);
-        $clean = array_diff_key($payload, $blocked);
-        if (isset($clean['payment']) && is_array($clean['payment'])) {
-            $clean['payment'] = array_diff_key($clean['payment'], $blocked);
+        return self::clean($payload);
+    }
+
+    /**
+     * Remove credentials at any nesting level.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    private static function clean(array $data): array
+    {
+        $clean = array_diff_key($data, array_flip(self::BLOCKED_PAYLOAD_KEYS));
+        foreach ($clean as $key => $value) {
+            if (is_array($value)) {
+                $clean[$key] = self::clean($value);
+            }
         }
 
         return $clean;

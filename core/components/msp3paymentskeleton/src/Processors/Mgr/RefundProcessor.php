@@ -49,11 +49,14 @@ class RefundProcessor extends BaseProcessor
             return $this->failure($this->modx->lexicon($lexiconKey));
         }
         $remaining = max(0.0, (float) ($attempt['amount'] ?? 0) - (float) ($attempt['refunded_amount'] ?? 0));
+        if ($remaining <= 0) {
+            return $this->failure($this->modx->lexicon('msp3paymentskeleton.err_refund_amount'));
+        }
         $amount = (float) $this->getProperty('amount', 0);
         if ($amount <= 0) {
-            $amount = $remaining > 0 ? $remaining : (float) $order->get('cost');
+            $amount = $remaining;
         }
-        if ($remaining > 0 && $amount > $remaining + 0.001) {
+        if ($amount > $remaining + 0.001) {
             return $this->failure($this->modx->lexicon('msp3paymentskeleton.err_refund_amount'));
         }
         $lifecycle = $this->lifecycle();

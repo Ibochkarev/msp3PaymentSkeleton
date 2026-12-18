@@ -40,7 +40,7 @@ https://САЙТ/assets/components/minishop3/api.php?route=/api/v1/payment/webho
 
 Пакетный `assets/components/msp3paymentskeleton/webhook.php` нужен, когда кабинет принимает один URL на магазин или шлёт form POST. JSON и `application/x-www-form-urlencoded` он разбирает; multipart нужен свой обработчик.
 
-3. Тестовый режим по умолчанию включён. В тестовом режиме API использует только `test_secret_key`: боевой секрет на тестовый хост не отправляется.
+3. Тестовый режим по умолчанию включён. В тестовом режиме API использует только `test_secret_key`/`test_secret` (свойство `test_secret` создаёт resolver): боевой секрет на тестовый хост не отправляется.
 
 `verifyWebhook` проверяет сырое тело. Заглушка `return true` в готовом пакете недопустима. В payload попытки не кладите `secret`, `token`, `api_key`, `password`.
 

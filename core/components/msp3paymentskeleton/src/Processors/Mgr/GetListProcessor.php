@@ -20,7 +20,7 @@ class GetListProcessor extends BaseProcessor
 
         return $this->success('', [
             'attempts' => $this->attempts()->listForOrder((int) $order->get('id'), (int) $order->get('payment_id')),
-            'payment_link' => $this->attempts()->storedLink((int) $order->get('id')),
+            'payment_link' => $this->attempts()->storedLink((int) $order->get('id'), (int) $order->get('payment_id')),
         ]);
     }
 }

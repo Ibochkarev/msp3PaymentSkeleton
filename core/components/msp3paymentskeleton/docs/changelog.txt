@@ -24,7 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `connector.php` проверяет `HTTP_MODAUTH`; операции записи требуют `msorder_save`.
 - `bootstrap.php` регистрирует модель с правильным namespace prefix; у модуля bindings появился `metadata.mysql.php`.
 - `ReceiptBuilder::alignSum()` сохраняет количество позиции.
-- `init.php` удаляет `optional/` после генерации; `--skip-tests` описан в документации.
+- `providerEventId` берёт `event_id`/`eventId` раньше общего `id`; `safePayload()` вычищает секреты на любой вложенности.
+- Второй способ оплаты тоже сохраняет extra id через `initiate()`.
+- Чтение вкладки требует `msorder_view` или `msorder_list`, запись - `msorder_save` (`edit_document` больше не даёт доступ).
+- Отмена проверяет статус попытки до вызова провайдера; sync пишет в lifecycle по `external_id` попытки и возвращает ошибку при конфликте.
+- `--skip-tests` описан в документации; `optional/` не входит в транспорт.
 - CSS вкладки приведён к отступу 2 пробела, `@dataProvider` заменён на атрибут PHPUnit.
 
 ## [1.0.0-pl] - 2026-09-23

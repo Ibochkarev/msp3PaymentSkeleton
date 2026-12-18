@@ -65,6 +65,8 @@ Handler создаёт `PaymentService::loadPaymentHandler`, не `new $class` �
 
 Суммы считайте так, как требует API провайдера (рубли или копейки), и опишите это в README готового пакета.
 
+В образце единицы такие: `Money::toKopecks()` для создания платежа, возврата и чеков; `amount` во входящем webhook читается как копейки, а `WebhookParser::amountRubles()` переводит его в рубли для события MiniShop3.
+
 ## Попытка
 
 `send()` обязан вернуть `payment_link`, `payment_id`/`external_id`, `currency`. Иначе строка в `ms3_payment_attempts` не появится. В payload события нельзя класть ключи из `BLOCKED_PAYLOAD_KEYS` (`secret`, `token`, `api_key` и остальные). `WebhookParser::safePayload()` их срезает.
