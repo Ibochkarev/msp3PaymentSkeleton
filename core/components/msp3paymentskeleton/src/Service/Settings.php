@@ -26,8 +26,7 @@ final class Settings
 
     public function login(): string
     {
-        return $this->fromProperties('login')
-            ?: (string) $this->modx->getOption('msp3paymentskeleton_login', null, '');
+        return $this->option('login');
     }
 
     public function isTestMode(): bool
@@ -60,13 +59,13 @@ final class Settings
         if ($fromProps !== '') {
             return $fromProps;
         }
-        $secret = $this->secret();
-        if ($secret !== '') {
-            return $secret;
+        // Same core fallback as MiniShop3 Payment::webhookSecret().
+        $core = (string) $this->modx->getOption('ms3_payment_secret', null, '');
+        if ($core !== '') {
+            return $core;
         }
 
-        // Same core fallback as MiniShop3 Payment::webhookSecret().
-        return (string) $this->modx->getOption('ms3_payment_secret', null, '');
+        return $this->secret();
     }
 
     public function currency(): string
@@ -81,38 +80,26 @@ final class Settings
 
     public function sendReceipt(): bool
     {
-        $fromProps = $this->fromProperties('payment_receipt');
-        if ($fromProps !== '') {
-            return in_array(strtolower($fromProps), ['1', 'true', 'yes', 'on'], true);
-        }
-
-        return (bool) $this->modx->getOption('msp3paymentskeleton_payment_receipt', null, false);
+        return in_array(strtolower($this->option('payment_receipt')), ['1', 'true', 'yes', 'on'], true);
     }
 
     public function vatType(): string
     {
-        $value = $this->fromProperties('vat_type')
-            ?: (string) $this->modx->getOption('msp3paymentskeleton_vat_type', null, 'none');
+        $value = $this->option('vat_type', 'none');
 
         return $value !== '' ? $value : 'none';
     }
 
     public function paymentMethod(): string
     {
-        $value = $this->fromProperties('payment_method')
-            ?: (string) $this->modx->getOption('msp3paymentskeleton_payment_method', null, 'full_payment');
+        $value = $this->option('payment_method', 'full_payment');
 
         return $value !== '' ? $value : 'full_payment';
     }
 
     public function deliveryPaymentObject(): int
     {
-        $fromProps = $this->fromProperties('payment_object_delivery');
-        if ($fromProps !== '') {
-            return (int) $fromProps ?: 4;
-        }
-
-        return (int) $this->modx->getOption('msp3paymentskeleton_payment_object_delivery', null, 4) ?: 4;
+        return (int) $this->option('payment_object_delivery', '4') ?: 4;
     }
 
     public function isConfigured(): bool
@@ -135,6 +122,15 @@ final class Settings
         }
 
         return (string) $this->modx->getOption('msp3paymentskeleton_secret_key', null, '');
+    }
+
+    /**
+     * Delivery property first, then the package system setting.
+     */
+    private function option(string $key, string $default = ''): string
+    {
+        return $this->fromProperties($key)
+            ?: (string) $this->modx->getOption('msp3paymentskeleton_' . $key, null, $default);
     }
 
     private function fromProperties(string $key): string

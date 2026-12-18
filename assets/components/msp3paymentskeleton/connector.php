@@ -9,10 +9,16 @@ use Msp3PaymentSkeleton\Processors\Mgr\GetListProcessor;
 use Msp3PaymentSkeleton\Processors\Mgr\RefundProcessor;
 use Msp3PaymentSkeleton\Processors\Mgr\SyncProcessor;
 
+$fail = static function (int $code, string $message): void {
+    http_response_code($code);
+    header('Content-Type: application/json');
+    echo json_encode(['success' => false, 'message' => $message]);
+    exit;
+};
+
 $script = dirname(__FILE__, 4) . '/config.core.php';
 if (!file_exists($script)) {
-    http_response_code(500);
-    exit('Config not found');
+    $fail(500, 'Config not found');
 }
 require_once $script;
 require_once MODX_CORE_PATH . 'config/' . MODX_CONFIG_KEY . '.inc.php';
@@ -33,19 +39,13 @@ if (class_exists(\MiniShop3\MiniShop3::class) && !$modx->services->has('ms3')) {
 }
 
 if (!$modx->user || !$modx->user->hasSessionContext('mgr')) {
-    http_response_code(401);
-    header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Unauthorized']);
-    exit;
+    $fail(401, 'Unauthorized');
 }
 
 $token = (string) ($_SERVER['HTTP_MODAUTH'] ?? $_REQUEST['HTTP_MODAUTH'] ?? '');
 $expected = (string) $modx->user->getUserToken((string) $modx->context->get('key'));
 if ($token === '' || !hash_equals($expected, $token)) {
-    http_response_code(401);
-    header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Invalid token']);
-    exit;
+    $fail(401, 'Invalid token');
 }
 
 $map = [
@@ -58,10 +58,7 @@ $map = [
 $action = (string) ($_REQUEST['action'] ?? '');
 $class = $map[$action] ?? null;
 if ($class === null) {
-    http_response_code(400);
-    header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Unknown action']);
-    exit;
+    $fail(400, 'Unknown action');
 }
 
 /** @var \MODX\Revolution\Processors\Processor $processor */

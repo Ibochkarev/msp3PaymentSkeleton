@@ -111,14 +111,7 @@ class SkeletonPayment extends Payment implements PaymentWebhookHandlerInterface
             return null;
         }
 
-        $eventType = match ($kind) {
-            WebhookParser::KIND_PAID => PaymentAttemptStatus::PAID,
-            WebhookParser::KIND_AUTHORIZED => PaymentAttemptStatus::AUTHORIZED,
-            WebhookParser::KIND_FAILED => PaymentAttemptStatus::FAILED,
-            WebhookParser::KIND_CANCELLED => PaymentAttemptStatus::CANCELLED,
-            WebhookParser::KIND_REFUND => PaymentAttemptStatus::REFUNDED,
-            default => null,
-        };
+        $eventType = WebhookParser::attemptStatus($kind);
         if ($eventType === null) {
             return null;
         }

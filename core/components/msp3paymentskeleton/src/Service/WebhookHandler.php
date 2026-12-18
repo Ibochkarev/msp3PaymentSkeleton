@@ -13,6 +13,7 @@ use MiniShop3\Utils\EventGate;
 use MODX\Revolution\modX;
 use Msp3PaymentSkeleton\Api\Signature;
 use Msp3PaymentSkeleton\Api\WebhookParser;
+
 /**
  * Package webhook for providers that allow only one cabinet URL.
  */
@@ -125,7 +126,9 @@ class WebhookHandler
         if ($orderId === null) {
             return $payload;
         }
-        $attempt = (new AttemptReader($this->modx))->latestForOrder($orderId);
+        $order = $this->modx->getObject(msOrder::class, $orderId);
+        $methodId = $order instanceof msOrder ? (int) $order->get('payment_id') : null;
+        $attempt = (new AttemptReader($this->modx))->latestForOrder($orderId, $methodId);
         $stored = (string) ($attempt['external_id'] ?? '');
         if ($stored !== '') {
             $payload['payment_id'] = $stored;

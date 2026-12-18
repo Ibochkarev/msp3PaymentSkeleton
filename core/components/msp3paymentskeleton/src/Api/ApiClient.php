@@ -78,8 +78,11 @@ class ApiClient
     private function send(string $method, string $path, ?array $body): array
     {
         $url = rtrim(self::HOST, '/') . '/' . $this->prefix() . '/' . ltrim($path, '/');
-        $signedBody = (string) json_encode($body ?? [], JSON_UNESCAPED_UNICODE);
-        $signature = Signature::hmac($signedBody, $this->secret);
+        $encodedBody = json_encode($body ?? [], JSON_UNESCAPED_UNICODE);
+        if ($encodedBody === false) {
+            throw new ProviderException('Unable to encode request JSON');
+        }
+        $signature = Signature::hmac($encodedBody, $this->secret);
         if ($method === 'GET') {
             // PROVIDER: GET credentials travel in the query string.
             $query = array_merge($body ?? [], ['login' => $this->login, 'signature' => $signature]);

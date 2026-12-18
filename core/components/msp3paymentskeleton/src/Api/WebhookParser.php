@@ -20,6 +20,21 @@ final class WebhookParser
     public const BLOCKED_PAYLOAD_KEYS = ['password', 'secret', 'token', 'api_key', 'secret_key', 'properties', 'class', 'authorization'];
 
     /**
+     * Attempt status for a parsed webhook kind, or null when the kind is not financial.
+     */
+    public static function attemptStatus(string $kind): ?string
+    {
+        return match ($kind) {
+            self::KIND_PAID => \MiniShop3\Services\Payment\PaymentAttemptStatus::PAID,
+            self::KIND_AUTHORIZED => \MiniShop3\Services\Payment\PaymentAttemptStatus::AUTHORIZED,
+            self::KIND_FAILED => \MiniShop3\Services\Payment\PaymentAttemptStatus::FAILED,
+            self::KIND_CANCELLED => \MiniShop3\Services\Payment\PaymentAttemptStatus::CANCELLED,
+            self::KIND_REFUND => \MiniShop3\Services\Payment\PaymentAttemptStatus::REFUNDED,
+            default => null,
+        };
+    }
+
+    /**
      * @param array<string, mixed> $payload
      */
     public static function kind(array $payload): string

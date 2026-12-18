@@ -38,9 +38,9 @@ php bin/init.php --name=msp3MyPay --provider=MyPay --keep=second-method,bindings
 https://САЙТ/assets/components/minishop3/api.php?route=/api/v1/payment/webhook/{ID_СПОСОБА}
 ```
 
-Пакетный `assets/components/msp3paymentskeleton/webhook.php` нужен, когда кабинет принимает один URL на магазин или шлёт form POST / не-JSON.
+Пакетный `assets/components/msp3paymentskeleton/webhook.php` нужен, когда кабинет принимает один URL на магазин или шлёт form POST. JSON и `application/x-www-form-urlencoded` он разбирает; multipart нужен свой обработчик.
 
-3. Тестовый режим по умолчанию включён.
+3. Тестовый режим по умолчанию включён. В тестовом режиме API использует только `test_secret_key`: боевой секрет на тестовый хост не отправляется.
 
 `verifyWebhook` проверяет сырое тело. Заглушка `return true` в готовом пакете недопустима. В payload попытки не кладите `secret`, `token`, `api_key`, `password`.
 
@@ -50,7 +50,7 @@ https://САЙТ/assets/components/minishop3/api.php?route=/api/v1/payment/webho
 
 Ключ в MODX: `msp3paymentskeleton_<имя>`. После `init.php` префикс сменится на ваш пакет.
 
-Любой из ключей ниже можно задать в `msPayment.properties`: свойство важнее системной настройки. Секреты (`secret`, `secret_key`, `webhook_secret`) ищутся в properties в первую очередь.
+Ключи, которые читает `Settings` (`login`, `test_mode`, `currency`, чек, VAT, признак расчёта и предмет расчёта доставки), можно задать в `msPayment.properties`: свойство важнее системной настройки. `success_url`, `fail_url` и `debug` читаются только из системных настроек. Секреты (`secret`, `secret_key`, `webhook_secret`) ищутся в properties в первую очередь.
 
 | Ключ | Тип | По умолчанию | Назначение |
 |---|---|---|---|

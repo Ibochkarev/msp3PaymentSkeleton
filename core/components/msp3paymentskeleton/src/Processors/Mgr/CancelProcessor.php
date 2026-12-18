@@ -20,8 +20,8 @@ class CancelProcessor extends BaseProcessor
             return $order;
         }
         $attempt = $this->latestAttempt((int) $order->get('id'), (int) $order->get('payment_id'));
-        $paymentId = (string) ($attempt['external_id'] ?? '');
-        if ($attempt === null || $paymentId === '') {
+        $paymentId = $attempt !== null ? AttemptReader::providerId($attempt) : '';
+        if ($paymentId === '') {
             return $this->failure($this->modx->lexicon('msp3paymentskeleton.err_payment_id'));
         }
         $lifecycle = $this->lifecycle();

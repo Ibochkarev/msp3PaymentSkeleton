@@ -80,4 +80,3 @@ POST /assets/components/minishop3/api.php?route=/api/v1/payment/webhook/{payment
 
 - `msp3PaymentSkeletonOnPrepareReceiptItem` — позиция чека (`item`, `order`, `orderProduct`)
 - `msp3PaymentSkeletonOnProviderEvent` — неизвестное событие провайдера (ядро статус не меняет)
-

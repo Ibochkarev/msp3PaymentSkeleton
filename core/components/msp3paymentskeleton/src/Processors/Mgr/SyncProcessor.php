@@ -49,7 +49,7 @@ class SyncProcessor extends BaseProcessor
         }
         $note = $this->applyProviderResponse($order, $response, $paymentId);
         if ($note !== '') {
-            $response['lifecycle_note'] = $note;
+            return $this->failure($note, $response);
         }
 
         return $this->success('', $response);
@@ -68,13 +68,7 @@ class SyncProcessor extends BaseProcessor
         if (!$method instanceof msPayment || $lifecycle === null) {
             return '';
         }
-        $eventType = match (WebhookParser::kind($response)) {
-            WebhookParser::KIND_PAID => PaymentAttemptStatus::PAID,
-            WebhookParser::KIND_AUTHORIZED => PaymentAttemptStatus::AUTHORIZED,
-            WebhookParser::KIND_FAILED => PaymentAttemptStatus::FAILED,
-            WebhookParser::KIND_CANCELLED => PaymentAttemptStatus::CANCELLED,
-            default => null,
-        };
+        $eventType = WebhookParser::attemptStatus(WebhookParser::kind($response));
         if ($eventType === null) {
             return '';
         }
@@ -94,7 +88,6 @@ class SyncProcessor extends BaseProcessor
 
             return $this->modx->lexicon('msp3paymentskeleton.err_lifecycle') . ' ' . $e->getMessage();
         }
-
         return '';
     }
 }

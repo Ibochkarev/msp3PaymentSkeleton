@@ -14,7 +14,7 @@
 
 Подпись webhook ищется (без учёта регистра) в заголовках `X-Signature`, `X-Webhook-Signature`, `Signature`, иначе в поле `signature` JSON-тела: `Signature::fromRequest()`.
 
-Connector проверяет сессию mgr и права `msorder_save` / `msorder_view`.
+Connector проверяет сессию mgr, токен `HTTP_MODAUTH` и права: чтение требует `msorder_view` или `msorder_list`, запись — `msorder_save`.
 
 Возврат зовёт `lifecycle->refund()`, не `$order->set('status_id')`. На попытке `pending` или `authorized` вкладка не ходит в API и пишет, что сначала нужен webhook оплаты или capture.
 

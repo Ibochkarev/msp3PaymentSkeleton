@@ -6,9 +6,9 @@
 
 Пустые login/secret. Скелет сам в шлюз не ходит, пока не заполните `ApiClient`.
 
-## Webhook 400 Invalid JSON
+## Webhook 400 Invalid payload
 
-Пакетный `webhook.php` ждёт то, что вы разобрали в `WebhookParser`. Form POST кабинета часто требует свой обработчик, не JSON-маршрут ядра.
+Пакетный `webhook.php` принимает JSON и `application/x-www-form-urlencoded` и ждёт то, что вы разобрали в `WebhookParser`. Для multipart или другого формата нужен свой обработчик, не JSON-маршрут ядра.
 
 ## Процессоры без id провайдера
 
