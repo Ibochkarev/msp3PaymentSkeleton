@@ -16,6 +16,9 @@ final class WebhookParser
     public const KIND_REFUND = 'refunded';
     public const KIND_UNKNOWN = 'unknown';
 
+    /** Credentials never stored in the attempt payload. */
+    public const BLOCKED_PAYLOAD_KEYS = ['password', 'secret', 'token', 'api_key', 'secret_key', 'properties', 'class', 'authorization'];
+
     /**
      * @param array<string, mixed> $payload
      */
@@ -97,7 +100,7 @@ final class WebhookParser
      */
     public static function providerEventId(array $payload): string
     {
-        $id = $payload['id'] ?? $payload['event_id'] ?? '';
+        $id = $payload['event_id'] ?? $payload['eventId'] ?? $payload['id'] ?? '';
         if (is_int($id) || is_float($id)) {
             return (string) $id;
         }
@@ -127,10 +130,10 @@ final class WebhookParser
      */
     public static function safePayload(array $payload): array
     {
-        $blocked = ['password', 'secret', 'token', 'api_key', 'secret_key', 'properties', 'class', 'authorization'];
-        $clean = array_diff_key($payload, array_flip($blocked));
+        $blocked = array_flip(self::BLOCKED_PAYLOAD_KEYS);
+        $clean = array_diff_key($payload, $blocked);
         if (isset($clean['payment']) && is_array($clean['payment'])) {
-            $clean['payment'] = array_diff_key($clean['payment'], array_flip($blocked));
+            $clean['payment'] = array_diff_key($clean['payment'], $blocked);
         }
 
         return $clean;

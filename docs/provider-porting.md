@@ -1,5 +1,7 @@
 # Перенос API провайдера
 
+Назад: [README](../README.md). Смежные страницы: [настройка](setup.md), [архитектура](architecture.md), [интеграция с MiniShop3](ms3-integration.md).
+
 Эталон живого пакета на том же каноне: `Extras/msp3CDEKPay`.
 
 ## Порядок

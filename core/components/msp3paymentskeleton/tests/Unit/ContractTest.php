@@ -12,6 +12,7 @@ use Msp3PaymentSkeleton\Payment\SkeletonPayment;
 use Msp3PaymentSkeleton\Processors\Mgr\BaseProcessor;
 use Msp3PaymentSkeleton\Processors\Mgr\RefundProcessor;
 use Msp3PaymentSkeleton\Service\AttemptReader;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -60,9 +61,7 @@ final class ContractTest extends TestCase
         self::assertTrue($init->isPublic());
     }
 
-    /**
-     * @dataProvider refundBlockLexiconCases
-     */
+    #[DataProvider('refundBlockLexiconCases')]
     public function testRefundBlockLexiconBeforeApi(string $status, ?string $expectedLexiconKey): void
     {
         self::assertSame($expectedLexiconKey, RefundProcessor::refundBlockLexicon($status));
@@ -85,22 +84,22 @@ final class ContractTest extends TestCase
 
     public function testProviderRefundIdReadsCreatePayload(): void
     {
-        self::assertSame('op-1', AttemptReader::providerRefundId([
+        self::assertSame('op-1', AttemptReader::providerId([
             'external_id' => 'inv-1',
             'payload' => ['operation_id' => 'op-1', 'payment_link' => 'https://pay.example/1'],
         ]));
-        self::assertSame('inv-1', AttemptReader::providerRefundId([
+        self::assertSame('inv-1', AttemptReader::providerId([
             'external_id' => 'inv-1',
             'payload' => ['payment_link' => 'https://pay.example/1'],
         ]));
-        self::assertSame('', AttemptReader::providerRefundId([
+        self::assertSame('', AttemptReader::providerId([
             'payload' => ['payment_link' => 'https://pay.example/1'],
         ]));
     }
 
     public function testBlockedPayloadKeysMatchLifecycle(): void
     {
-        $blocked = ['password', 'secret', 'token', 'api_key', 'secret_key', 'properties', 'class', 'authorization'];
+        $blocked = WebhookParser::BLOCKED_PAYLOAD_KEYS;
         $clean = WebhookParser::safePayload(array_fill_keys($blocked, 'x') + ['event' => 'paid', 'payment' => ['id' => '1']]);
         foreach ($blocked as $key) {
             self::assertArrayNotHasKey($key, $clean);

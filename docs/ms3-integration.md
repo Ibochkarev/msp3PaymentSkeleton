@@ -1,6 +1,8 @@
 # MiniShop3: что образец закрывает
 
-Источник: ветка `beta` MiniShop3.
+Назад: [README](../README.md). Смежные страницы: [архитектура](architecture.md), [вкладка менеджера](manager-tab.md), [настройка](setup.md).
+
+Источник: ветка `beta` MiniShop3, проверено на 1.15.0-beta1.
 
 ## Payment
 
@@ -26,8 +28,10 @@
 Основной путь:
 
 ```
-POST /assets/components/minishop3/api.php/api/v1/payment/webhook/{payment_method_id}
+POST /assets/components/minishop3/api.php?route=/api/v1/payment/webhook/{payment_method_id}
 ```
+
+`api.php` читает маршрут из query-параметра `route`.
 
 `PaymentWebhookController` читает raw body, вызывает `verifyWebhook`, затем `parseWebhook`, затем `ms3_payment_lifecycle->applyWebhook()`.
 
@@ -49,7 +53,7 @@ POST /assets/components/minishop3/api.php/api/v1/payment/webhook/{payment_method
 
 Идемпотентность держит `providerEventId`. Возврат из вкладки зовёт `PaymentLifecycleService::refund()`, не `status_id`.
 
-Ошибки: `PaymentLifecycleException` с kind `conflict`, `not_found` или validation. Ядро мапит их в HTTP 409 / 404 / 400.
+Ошибки: `PaymentLifecycleException` с kind `conflict`, `not_found` или `invalid`. Ядро мапит их в HTTP 409 / 404 / 400.
 
 ## Статусы заказа и письма
 
@@ -68,11 +72,7 @@ POST /assets/components/minishop3/api.php/api/v1/payment/webhook/{payment_method
 
 ## Менеджер
 
-Плагин на `msOnManagerCustomCssJs` при `page=order` регистрирует вкладку через `MS3OrderTabsRegistry`. Ключ вкладки не должен совпадать с `info`, `products`, `address`, `ms3_shipment`, `history`. Тип `vue` или `extjs`. Connector проверяет сессию mgr и права `msorder_save` / `msorder_view`.
-
-Скрипт из плагина грузится до `order.min.js`. Пока реестра нет, создайте stub с `pendingTabs` и один раз вызовите `register()` — как в [доках MS3](https://docs.modx.pro/en/components/minishop3/development/order-tabs-integration) и в `assets/.../js/mgr/order-tab.js`. Не повторяйте `register` через `DOMContentLoaded` и `setTimeout`: после монтирования Vue оба сработают и дадут `Tab with key "…" already registered`.
-
-Конфиг (`connectorUrl`, лексикон) пишите в `addHtml` *перед* `<script src="…/order-tab.js">`. `addJavascript` в менеджере часто уходит в head раньше inline-конфига: вкладка замораживает пустой `cfg`, кнопки без подписей, ошибка `connectorUrl is not configured`.
+Регистрация вкладки, connector, права и чек: [manager-tab.md](manager-tab.md).
 
 ## События
 
@@ -81,6 +81,3 @@ POST /assets/components/minishop3/api.php/api/v1/payment/webhook/{payment_method
 - `msp3PaymentSkeletonOnPrepareReceiptItem` — позиция чека (`item`, `order`, `orderProduct`)
 - `msp3PaymentSkeletonOnProviderEvent` — неизвестное событие провайдера (ядро статус не меняет)
 
-## Сборка
-
-`EncryptedVehicle` + `resolve.encryption.php`. Локально `ENCRYPT=0`. Резолверы покрывают install / upgrade / uninstall. `msPayment.properties` создаётся с пустыми ключами секрета.

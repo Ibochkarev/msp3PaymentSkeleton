@@ -39,10 +39,12 @@ final class StreamHttpTransport implements HttpTransport
         ]);
 
         $raw = file_get_contents($url, false, $context);
+        // $http_response_header is a magic local variable of this scope; it is not in $GLOBALS.
+        $localHeaders = $http_response_header ?? null;
         $status = 0;
         $responseHeaders = function_exists('http_get_last_response_headers')
             ? http_get_last_response_headers()
-            : ($GLOBALS['http_response_header'] ?? null);
+            : $localHeaders;
         if (is_array($responseHeaders)) {
             foreach ($responseHeaders as $line) {
                 if (preg_match('#^HTTP/\S+\s+(\d+)#', (string) $line, $m)) {

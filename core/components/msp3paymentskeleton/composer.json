@@ -1,6 +1,6 @@
 {
     "name": "msp3paymentskeleton/msp3paymentskeleton",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "MiniShop3 payment extra skeleton",
     "type": "modx-component",
     "license": "GPL-2.0-or-later",

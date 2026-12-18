@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1-pl] - 2026-12-18
+
+### Changed
+
+- Документация разделена: `setup`, `architecture`, `ms3-integration`, `provider-porting`, `manager-tab`, `troubleshooting`, `checklist`; README стал лендингом с бейджами.
+- Сборка требует `php >= 8.2`; неиспользуемая зависимость `pdotools` убрана из транспортных требований.
+
+### Fixed
+
+- Вкладка: подпись webhook ищется без учёта регистра (`Signature::fromRequest()`), а `verifyWebhook` принимает hex-подпись в любом регистре.
+- Пакетный webhook проверяет секрет способа оплаты из `msPayment.properties`, а не только системную настройку; `webhook.php` принимает JSON и form-urlencoded, при ошибке отдаёт JSON.
+- `StreamHttpTransport` читает `$http_response_header` в области видимости запроса: до PHP 8.4 статус ответа всегда был 0.
+- Возврат: сумма по умолчанию - остаток попытки, сумма и переход проверяются до вызова провайдера, без id возврата lifecycle не считается успешным.
+- Отмена и синхронизация обновляют попытку через `ms3_payment_lifecycle`, а не только у провайдера.
+- `AttemptReader` фильтрует попытки по способу оплаты и не принимает webhook `id` за id платежа.
+- `ApiClient` подписывает GET-запросы; `Settings` не отправляет боевой секрет на тестовый хост, читает чек и VAT из properties, секрет webhook откатывается к `ms3_payment_secret`.
+- `connector.php` проверяет `HTTP_MODAUTH`; операции записи требуют `msorder_save`.
+- `bootstrap.php` регистрирует модель с правильным namespace prefix; у модуля bindings появился `metadata.mysql.php`.
+- `ReceiptBuilder::alignSum()` сохраняет количество позиции.
+- `init.php` удаляет `optional/` после генерации; `--skip-tests` описан в документации.
+- CSS вкладки приведён к отступу 2 пробела, `@dataProvider` заменён на атрибут PHPUnit.
+
 ## [1.0.0-pl] - 2026-09-23
 
 Первый публичный релиз образца msp3PaymentSkeleton для MODX 3 и MiniShop3.

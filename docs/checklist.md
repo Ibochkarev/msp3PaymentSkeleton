@@ -1,5 +1,7 @@
 # Чек-лист перед релизом
 
+Назад: [README](../README.md). Смежные страницы: [настройка](setup.md), [вкладка менеджера](manager-tab.md), [интеграция с MiniShop3](ms3-integration.md).
+
 - [ ] `send()` возвращает `payment_link`, `payment_id`, `external_id`, `currency`
 - [ ] Класс реализует `PaymentWebhookHandlerInterface`
 - [ ] `verifyWebhook` проверяет raw body. Нет `return true`

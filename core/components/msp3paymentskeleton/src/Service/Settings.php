@@ -43,12 +43,10 @@ final class Settings
     public function secret(): string
     {
         if ($this->isTestMode()) {
-            $test = $this->fromProperties('test_secret_key')
+            // Test mode uses only the test secret: never send the live key to the test host.
+            return $this->fromProperties('test_secret_key')
                 ?: $this->fromProperties('test_secret')
                 ?: (string) $this->modx->getOption('msp3paymentskeleton_test_secret_key', null, '');
-            if ($test !== '') {
-                return $test;
-            }
         }
 
         return $this->secretFromMethodOrSetting();
@@ -62,8 +60,13 @@ final class Settings
         if ($fromProps !== '') {
             return $fromProps;
         }
+        $secret = $this->secret();
+        if ($secret !== '') {
+            return $secret;
+        }
 
-        return $this->secret();
+        // Same core fallback as MiniShop3 Payment::webhookSecret().
+        return (string) $this->modx->getOption('ms3_payment_secret', null, '');
     }
 
     public function currency(): string
@@ -78,25 +81,37 @@ final class Settings
 
     public function sendReceipt(): bool
     {
+        $fromProps = $this->fromProperties('payment_receipt');
+        if ($fromProps !== '') {
+            return in_array(strtolower($fromProps), ['1', 'true', 'yes', 'on'], true);
+        }
+
         return (bool) $this->modx->getOption('msp3paymentskeleton_payment_receipt', null, false);
     }
 
     public function vatType(): string
     {
-        $value = (string) $this->modx->getOption('msp3paymentskeleton_vat_type', null, 'none');
+        $value = $this->fromProperties('vat_type')
+            ?: (string) $this->modx->getOption('msp3paymentskeleton_vat_type', null, 'none');
 
         return $value !== '' ? $value : 'none';
     }
 
     public function paymentMethod(): string
     {
-        $value = (string) $this->modx->getOption('msp3paymentskeleton_payment_method', null, 'full_payment');
+        $value = $this->fromProperties('payment_method')
+            ?: (string) $this->modx->getOption('msp3paymentskeleton_payment_method', null, 'full_payment');
 
         return $value !== '' ? $value : 'full_payment';
     }
 
     public function deliveryPaymentObject(): int
     {
+        $fromProps = $this->fromProperties('payment_object_delivery');
+        if ($fromProps !== '') {
+            return (int) $fromProps ?: 4;
+        }
+
         return (int) $this->modx->getOption('msp3paymentskeleton_payment_object_delivery', null, 4) ?: 4;
     }
 

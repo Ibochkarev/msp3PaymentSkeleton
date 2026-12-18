@@ -12,6 +12,7 @@ use MiniShop3\Model\msPayment;
 use MiniShop3\Services\Payment\PaymentAttemptStatus;
 use MiniShop3\Services\Payment\PaymentLifecycleService;
 use Msp3PaymentSkeleton\Api\Money;
+use Msp3PaymentSkeleton\Api\Signature;
 use Msp3PaymentSkeleton\Api\WebhookParser;
 use Msp3PaymentSkeleton\Service\CustomerContacts;
 use Msp3PaymentSkeleton\Service\PackageLogger;
@@ -91,11 +92,11 @@ class SkeletonPayment extends Payment implements PaymentWebhookHandlerInterface
     {
         $settings = $this->settings()->withMethod($method);
         $secret = $settings->webhookSecret();
-        $signature = $this->headerSignature($headers, $payload);
+        $signature = Signature::fromRequest($headers, $payload);
         if ($secret === '' || $signature === '') {
             return false;
         }
-        return $this->verifyWebhookHmac($rawBody, $signature, $secret);
+        return $this->verifyWebhookHmac($rawBody, strtolower($signature), $secret);
     }
 
     /**
@@ -210,7 +211,7 @@ class SkeletonPayment extends Payment implements PaymentWebhookHandlerInterface
      *
      * @param array<string, mixed> $response
      */
-    private function persistCreateExtras(msOrder $order, string $ref, string $link, array $response): void
+    protected function persistCreateExtras(msOrder $order, string $ref, string $link, array $response): void
     {
         $extra = [];
         foreach (['operation_id', 'operationId', 'invoice_id', 'mdOrder', 'provider_payment_id'] as $key) {
@@ -230,15 +231,22 @@ class SkeletonPayment extends Payment implements PaymentWebhookHandlerInterface
         if (!$lifecycle instanceof PaymentLifecycleService) {
             return;
         }
-        $lifecycle->initiate(
-            (int) $order->get('id'),
-            (int) $method->get('id'),
-            static::class,
-            (float) $order->get('cost'),
-            $this->settings()->currency(),
-            $ref,
-            array_merge(['payment_link' => $link], $extra),
-        );
+        try {
+            $lifecycle->initiate(
+                (int) $order->get('id'),
+                (int) $method->get('id'),
+                static::class,
+                (float) $order->get('cost'),
+                $this->settings()->currency(),
+                $ref,
+                array_merge(['payment_link' => $link], $extra),
+            );
+        } catch (\Throwable $e) {
+            // The payment already exists at the provider: never fail send() here.
+            (new PackageLogger($this->modx))->error('initiate failed after create', [
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     /**
@@ -265,20 +273,5 @@ class SkeletonPayment extends Payment implements PaymentWebhookHandlerInterface
             refundExternalId: $refundAmount !== null ? $providerEventId : null,
             payload: $payload,
         );
-    }
-
-    /**
-     * @param array<string, string> $headers
-     * @param array<string, mixed> $payload
-     */
-    private function headerSignature(array $headers, array $payload): string
-    {
-        foreach (['X-Signature', 'X-Webhook-Signature', 'Signature'] as $name) {
-            if (!empty($headers[$name])) {
-                return (string) $headers[$name];
-            }
-        }
-
-        return (string) ($payload['signature'] ?? '');
     }
 }

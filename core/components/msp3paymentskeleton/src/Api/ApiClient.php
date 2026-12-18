@@ -78,13 +78,17 @@ class ApiClient
     private function send(string $method, string $path, ?array $body): array
     {
         $url = rtrim(self::HOST, '/') . '/' . $this->prefix() . '/' . ltrim($path, '/');
-        $payload = $body;
-        if ($payload !== null) {
+        $signedBody = (string) json_encode($body ?? [], JSON_UNESCAPED_UNICODE);
+        $signature = Signature::hmac($signedBody, $this->secret);
+        if ($method === 'GET') {
+            // PROVIDER: GET credentials travel in the query string.
+            $query = array_merge($body ?? [], ['login' => $this->login, 'signature' => $signature]);
+            $url .= '?' . http_build_query($query);
+            $payload = null;
+        } else {
+            $payload = $body ?? [];
             $payload['login'] = $this->login;
-            $payload['signature'] = Signature::hmac(
-                (string) json_encode($body, JSON_UNESCAPED_UNICODE),
-                $this->secret
-            );
+            $payload['signature'] = $signature;
         }
 
         $transport = $this->transport ?? new StreamHttpTransport();

@@ -31,13 +31,17 @@ class AttemptReader
     /**
      * @return list<array<string, mixed>>
      */
-    public function listForOrder(int $orderId): array
+    public function listForOrder(int $orderId, ?int $methodId = null): array
     {
         $table = $this->modx->getOption('table_prefix') . 'ms3_payment_attempts';
         $quoted = array_map(fn (string $class) => $this->modx->quote($class), self::providerClasses());
         $sql = 'SELECT * FROM `' . $table . '`'
             . ' WHERE `order_id` = ' . $orderId
-            . ' AND `provider` IN (' . implode(', ', $quoted) . ') ORDER BY `id` DESC';
+            . ' AND `provider` IN (' . implode(', ', $quoted) . ')';
+        if ($methodId !== null && $methodId > 0) {
+            $sql .= ' AND `payment_method_id` = ' . $methodId;
+        }
+        $sql .= ' ORDER BY `id` DESC';
         $result = $this->modx->query($sql);
         if ($result === false) {
             return [];
@@ -49,9 +53,9 @@ class AttemptReader
     /**
      * @return array<string, mixed>|null
      */
-    public function latestForOrder(int $orderId): ?array
+    public function latestForOrder(int $orderId, ?int $methodId = null): ?array
     {
-        $rows = $this->listForOrder($orderId);
+        $rows = $this->listForOrder($orderId, $methodId);
 
         return $rows[0] ?? null;
     }
@@ -74,10 +78,12 @@ class AttemptReader
      *
      * @param array<string, mixed> $attempt
      */
-    public static function providerRefundId(array $attempt): string
+    public static function providerId(array $attempt): string
     {
         $payload = is_array($attempt['payload'] ?? null) ? $attempt['payload'] : [];
-        foreach (['provider_payment_id', 'operation_id', 'operationId', 'invoice_id', 'mdOrder', 'id'] as $key) {
+        // No generic `id`: webhook payloads merge into the attempt row and `id`
+        // there is usually the event id, not the provider payment id.
+        foreach (['provider_payment_id', 'operation_id', 'operationId', 'invoice_id', 'mdOrder'] as $key) {
             $value = self::scalarString($payload[$key] ?? '');
             if ($value !== '') {
                 return $value;

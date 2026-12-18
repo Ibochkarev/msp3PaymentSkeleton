@@ -8,8 +8,8 @@ msp3PaymentSkeleton — образец платёжного дополнения
 3. Установите пакет. Появится способ оплаты с классом SkeletonPayment (после init — MyPayPayment).
 4. Секрет положите в msPayment.properties (secret / secret_key / webhook_secret).
 5. Webhook ядра:
-   https://ВАШ_САЙТ/assets/components/minishop3/api.php/api/v1/payment/webhook/{ID_СПОСОБА}
+   https://ВАШ_САЙТ/assets/components/minishop3/api.php?route=/api/v1/payment/webhook/{ID_СПОСОБА}
 
 Статус заказа меняет MiniShop3. Письма — Центр уведомлений MS3.
 
-Документация: docs/MS3-INTEGRATION.md и README.md.
+Документация: README.md в репозитории пакета.

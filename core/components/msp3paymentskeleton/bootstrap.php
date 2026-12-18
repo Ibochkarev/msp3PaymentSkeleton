@@ -22,7 +22,7 @@ spl_autoload_register(static function (string $class) use ($srcPath): bool {
 
 $modelPath = rtrim($corePath, '/') . '/src/';
 if (method_exists($modx, 'addPackage')) {
-    $modx->addPackage('Msp3PaymentSkeleton\\Model', $modelPath, null, 'Msp3PaymentSkeleton\\Model\\');
+    $modx->addPackage('Msp3PaymentSkeleton\\Model', $modelPath, null, 'Msp3PaymentSkeleton\\');
 }
 
 if (defined('IN_MANAGER_MODE') && IN_MANAGER_MODE) {

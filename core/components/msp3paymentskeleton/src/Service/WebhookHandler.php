@@ -35,8 +35,9 @@ class WebhookHandler
     {
         $logger = $this->logger ?? new PackageLogger($this->modx);
         $settings = new Settings($this->modx);
-        $signature = $this->signatureFrom($payload, $headers);
-        if ($signature === '' || !Signature::verify($rawBody, $settings->webhookSecret(), $signature)) {
+        $signature = Signature::fromRequest($headers, $payload);
+        $methods = $this->methodsForPayload($payload);
+        if (!$this->verifySignature($rawBody, $signature, $settings, $methods)) {
             $logger->error('Webhook: invalid signature');
             return ['ok' => false, 'http' => 401, 'message' => 'Unauthorized'];
         }
@@ -56,7 +57,6 @@ class WebhookHandler
             return ['ok' => false, 'http' => 500, 'message' => 'Lifecycle unavailable'];
         }
 
-        $methods = $this->methodsForPayload($payload);
         foreach ($methods as $method) {
             $handler = $this->loadHandler($method);
             if (!$handler instanceof PaymentWebhookHandlerInterface) {
@@ -91,18 +91,23 @@ class WebhookHandler
     }
 
     /**
-     * @param array<string, mixed> $payload
-     * @param array<string, string> $headers
+     * Try the secret of every candidate method (msPayment.properties first,
+     * system settings as fallback).
+     *
+     * @param list<msPayment> $methods
      */
-    private function signatureFrom(array $payload, array $headers): string
+    private function verifySignature(string $rawBody, string $signature, Settings $settings, array $methods): bool
     {
-        foreach (['X-Signature', 'X-Webhook-Signature', 'Signature'] as $header) {
-            if (!empty($headers[$header])) {
-                return (string) $headers[$header];
+        if ($signature === '') {
+            return false;
+        }
+        foreach ($methods as $method) {
+            if (Signature::verify($rawBody, $settings->withMethod($method)->webhookSecret(), $signature)) {
+                return true;
             }
         }
 
-        return (string) ($payload['signature'] ?? '');
+        return Signature::verify($rawBody, $settings->webhookSecret(), $signature);
     }
 
     /**

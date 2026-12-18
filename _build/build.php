@@ -88,6 +88,8 @@ class Msp3PaymentSkeletonPackage
         $this->builder->putVehicle($vehicle);
 
         if (!empty($this->config['encrypt'])) {
+            // Uninstall walks vehicles in reverse, so this copy after the category
+            // loads EncryptedVehicle before the category vehicle is removed.
             $this->builder->putVehicle($this->builder->createVehicle(
                 ['source' => $this->config['resolvers'] . 'resolve.encryption.php'],
                 ['vehicle_class' => xPDOScriptVehicle::class]
@@ -100,10 +102,9 @@ class Msp3PaymentSkeletonPackage
             'license' => $this->readDocFile('license.txt'),
             'readme' => $this->readDocFile('readme.txt'),
             'requires' => [
-                'php' => '>=8.1.0',
+                'php' => '>=8.2.0',
                 'modx' => '>=3.0.0',
                 'minishop3' => '>=1.14.0-beta1',
-                'pdotools' => '>=3.0.0',
             ],
         ]);
 
@@ -201,6 +202,8 @@ class Msp3PaymentSkeletonPackage
             ['source' => $this->config['resolvers'] . 'resolve.encryption.php'],
             ['vehicle_class' => xPDOScriptVehicle::class]
         ));
+        // Install/upgrade walk vehicles in order: this copy runs before the category
+        // vehicle so EncryptedVehicle is loaded when the category is unpacked.
         $this->modx->log(modX::LOG_LEVEL_INFO, 'Added encryption resolver');
 
         $this->category_attributes['vehicle_class'] = 'Msp3PaymentSkeleton\\Transport\\EncryptedVehicle';

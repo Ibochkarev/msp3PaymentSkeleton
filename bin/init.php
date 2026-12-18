@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * Rename msp3PaymentSkeleton into a new extra.
  *
- * php bin/init.php --name=msp3MyPay --provider=MyPay [--keep=second-method,bindings] [--no-encrypt] [--self-destruct]
+ * php bin/init.php --name=msp3MyPay --provider=MyPay [--keep=second-method,bindings] [--no-encrypt] [--self-destruct] [--skip-tests]
  */
 
 $root = dirname(__DIR__);
@@ -41,6 +41,7 @@ $providerUpper = strtoupper($provider);
 
 echo "Applying optional modules...\n";
 applyOptional($root, $keep);
+removeDir($root . '/optional');
 
 if (array_key_exists('no-encrypt', $opts)) {
     $config = $root . '/_build/config.inc.php';
@@ -254,6 +255,25 @@ function copyDir(string $from, string $to): void
             copy($item->getPathname(), $target);
         }
     }
+}
+
+function removeDir(string $dir): void
+{
+    if (!is_dir($dir)) {
+        return;
+    }
+    $it = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::CHILD_FIRST
+    );
+    foreach ($it as $item) {
+        if ($item->isDir()) {
+            rmdir($item->getPathname());
+        } else {
+            unlink($item->getPathname());
+        }
+    }
+    rmdir($dir);
 }
 
 function runOrFail(string $command, string $cwd): void

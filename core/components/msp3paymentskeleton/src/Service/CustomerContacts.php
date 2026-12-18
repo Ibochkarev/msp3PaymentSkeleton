@@ -15,39 +15,29 @@ final class CustomerContacts
 
     public function email(msOrder $order): string
     {
-        $address = $this->modx->getObject('MiniShop3\Model\msOrderAddress', ['order_id' => $order->get('id')]);
-        if ($address) {
-            $email = (string) $address->get('email');
-            if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                return $email;
-            }
-        }
-        $linked = $order->getOne('Address');
-        if ($linked) {
-            $email = (string) $linked->get('email');
-            if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                return $email;
-            }
-        }
+        $email = $this->addressValue($order, 'email');
 
-        return '';
+        return $email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : '';
     }
 
     public function phone(msOrder $order): string
     {
-        $raw = '';
-        $address = $this->modx->getObject('MiniShop3\Model\msOrderAddress', ['order_id' => $order->get('id')]);
-        if ($address) {
-            $raw = (string) $address->get('phone');
-        }
-        if ($raw === '') {
-            $linked = $order->getOne('Address');
-            if ($linked) {
-                $raw = (string) $linked->get('phone');
-            }
-        }
+        return self::normalizePhone($this->addressValue($order, 'phone'));
+    }
 
-        return self::normalizePhone($raw);
+    /**
+     * Stored order address first, then the linked msOrderAddress.
+     */
+    private function addressValue(msOrder $order, string $field): string
+    {
+        $address = $this->modx->getObject('MiniShop3\Model\msOrderAddress', ['order_id' => $order->get('id')]);
+        $value = $address ? (string) $address->get($field) : '';
+        if ($value !== '') {
+            return $value;
+        }
+        $linked = $order->getOne('Address');
+
+        return $linked ? (string) $linked->get($field) : '';
     }
 
     public static function normalizePhone(string $raw): string

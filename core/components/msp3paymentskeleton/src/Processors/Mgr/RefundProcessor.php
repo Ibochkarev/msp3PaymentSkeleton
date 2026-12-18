@@ -35,20 +35,30 @@ class RefundProcessor extends BaseProcessor
         if (!$order instanceof msOrder) {
             return $order;
         }
-        $attempt = $this->latestAttempt((int) $order->get('id'));
+        $attempt = $this->latestAttempt((int) $order->get('id'), (int) $order->get('payment_id'));
         if ($attempt === null) {
             return $this->failure($this->modx->lexicon('msp3paymentskeleton.err_attempt'));
         }
-        $paymentId = AttemptReader::providerRefundId($attempt)
+        $paymentId = AttemptReader::providerId($attempt)
             ?: (string) $this->getProperty('payment_id', '');
         if ($paymentId === '') {
             return $this->failure($this->modx->lexicon('msp3paymentskeleton.err_payment_id'));
         }
-        $amount = (float) $this->getProperty('amount', $order->get('cost'));
-        $amount = $amount > 0 ? $amount : (float) $order->get('cost');
         $lexiconKey = self::refundBlockLexicon((string) ($attempt['status'] ?? ''));
         if ($lexiconKey !== null) {
             return $this->failure($this->modx->lexicon($lexiconKey));
+        }
+        $remaining = max(0.0, (float) ($attempt['amount'] ?? 0) - (float) ($attempt['refunded_amount'] ?? 0));
+        $amount = (float) $this->getProperty('amount', 0);
+        if ($amount <= 0) {
+            $amount = $remaining > 0 ? $remaining : (float) $order->get('cost');
+        }
+        if ($remaining > 0 && $amount > $remaining + 0.001) {
+            return $this->failure($this->modx->lexicon('msp3paymentskeleton.err_refund_amount'));
+        }
+        $lifecycle = $this->lifecycle();
+        if ($lifecycle === null) {
+            return $this->failure($this->modx->lexicon('msp3paymentskeleton.err_lifecycle'));
         }
         $reason = (string) $this->getProperty('reason', 'Refund');
         try {
@@ -60,17 +70,20 @@ class RefundProcessor extends BaseProcessor
             $this->logger()->error('Refund failed', ['error' => $e->getMessage()]);
             return $this->failure($e->getMessage());
         }
-
-        $lifecycle = $this->lifecycle();
-        if ($lifecycle !== null) {
-            try {
-                $lifecycle->refund((int) $attempt['id'], $amount, (string) ($response['id'] ?? $paymentId));
-            } catch (PaymentLifecycleException $e) {
-                $this->logger()->error('Refund recorded at provider but lifecycle failed', [
-                    'error' => $e->getMessage(),
-                ]);
-                return $this->failure($this->modx->lexicon('msp3paymentskeleton.err_lifecycle') . ' ' . $e->getMessage());
-            }
+        // Every refund needs its own id: the lifecycle treats a repeated key as a
+        // no-op, so falling back to the payment id would hide a second refund.
+        $refundId = (string) ($response['id'] ?? $response['refund_id'] ?? '');
+        if ($refundId === '') {
+            $this->logger()->error('Refund sent but provider refund id is missing');
+            return $this->failure($this->modx->lexicon('msp3paymentskeleton.err_refund_id'));
+        }
+        try {
+            $lifecycle->refund((int) $attempt['id'], $amount, $refundId);
+        } catch (PaymentLifecycleException $e) {
+            $this->logger()->error('Refund recorded at provider but lifecycle failed', [
+                'error' => $e->getMessage(),
+            ]);
+            return $this->failure($this->modx->lexicon('msp3paymentskeleton.err_lifecycle') . ' ' . $e->getMessage());
         }
 
         return $this->success('', $response);

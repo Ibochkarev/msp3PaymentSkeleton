@@ -16,9 +16,8 @@ abstract class BaseProcessor extends Processor
 {
     public function checkPermissions(): bool
     {
-        return $this->modx->hasPermission('msorder_save')
-            || $this->modx->hasPermission('msorder_view')
-            || $this->modx->hasPermission('edit_document');
+        return $this->modx->hasPermission('msorder_view')
+            || $this->modx->hasPermission('msorder_list');
     }
 
     public function initialize()
@@ -36,8 +35,7 @@ abstract class BaseProcessor extends Processor
 
     protected function checkWritePermissions(): bool
     {
-        return $this->modx->hasPermission('msorder_save')
-            || $this->modx->hasPermission('edit_document');
+        return $this->modx->hasPermission('msorder_save');
     }
 
     protected function requireOrder(): msOrder|array
@@ -90,8 +88,8 @@ abstract class BaseProcessor extends Processor
     /**
      * @return array<string, mixed>|null
      */
-    protected function latestAttempt(int $orderId): ?array
+    protected function latestAttempt(int $orderId, ?int $methodId = null): ?array
     {
-        return $this->attempts()->latestForOrder($orderId);
+        return $this->attempts()->latestForOrder($orderId, $methodId);
     }
 }

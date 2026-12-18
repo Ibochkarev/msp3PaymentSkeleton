@@ -38,6 +38,8 @@ class SkeletonSecondPayment extends SkeletonPayment
             return $this->error('Payment URL not received');
         }
 
+        $this->persistCreateExtras($order, $paymentId, $link, $response);
+
         return $this->success('', [
             'redirect' => $link,
             'payment_link' => $link,

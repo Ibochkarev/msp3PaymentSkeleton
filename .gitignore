@@ -1,5 +1,6 @@
 /vendor/
 core/components/msp3paymentskeleton/vendor/
 core/components/msp3paymentskeleton/.phpunit.cache/
+.codegraph/
 *.transport.zip
 .DS_Store

@@ -57,9 +57,11 @@ class ReceiptBuilder
         $last = count($items) - 1;
         $newSum = (int) $items[$last]['sum'] + $diff;
         if ($newSum > 0) {
+            $quantity = (float) ($items[$last]['quantity'] ?? 1);
+            $quantity = $quantity > 0 ? $quantity : 1;
             $items[$last]['sum'] = $newSum;
-            $items[$last]['price'] = $newSum;
-            $items[$last]['quantity'] = 1;
+            // Keep the item quantity: only the unit price absorbs the rounding.
+            $items[$last]['price'] = (int) round($newSum / $quantity);
         }
 
         return $items;

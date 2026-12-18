@@ -39,6 +39,15 @@ if (!$modx->user || !$modx->user->hasSessionContext('mgr')) {
     exit;
 }
 
+$token = (string) ($_SERVER['HTTP_MODAUTH'] ?? $_REQUEST['HTTP_MODAUTH'] ?? '');
+$expected = (string) $modx->user->getUserToken((string) $modx->context->get('key'));
+if ($token === '' || !hash_equals($expected, $token)) {
+    http_response_code(401);
+    header('Content-Type: application/json');
+    echo json_encode(['success' => false, 'message' => 'Invalid token']);
+    exit;
+}
+
 $map = [
     'mgr/getlist' => GetListProcessor::class,
     'mgr/refund' => RefundProcessor::class,
